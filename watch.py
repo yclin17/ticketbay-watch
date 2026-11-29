@@ -102,19 +102,24 @@ def notify_line(title, msg):
 
 
 def summarize(items):
-    """Format matching dates with their adjacent-seat status."""
+    """List each matching seller's quantity and adjacent-seat status."""
     by_date = {}
     for x in items:
         if not matches(x):
             continue
         date = x["perform_date"][:10]
-        status = "有相鄰座位" if x.get("is_together") == "YES" else "不相鄰座位"
-        by_date.setdefault(date, set()).add(status)
+        by_date.setdefault(date, []).append(x)
     lines = []
+    seller_index = 1
     for date in sorted(by_date):
-        for status in ("相鄰座位", "不相鄰座位"):
-            if status in by_date[date]:
-                lines.append(f"{date}有 {MIN_QTY} 張(含以上)座位票券({status})。")
+        lines.append(f"{date}：")
+        for item in by_date[date]:
+            status = "相鄰座位" if item.get("is_together") == "YES" else "不相鄰座位"
+            lines.append(
+                f"- 賣家 {seller_index}："
+                f"有 {item['sale_quantity']} 張票（{status}）"
+            )
+            seller_index += 1
     return "\n".join(lines) or f"目前沒有符合條件的 {MIN_QTY} 張以上座位票券。"
 
 
