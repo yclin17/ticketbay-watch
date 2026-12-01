@@ -83,13 +83,12 @@ def notify_line(title, msg):
 
     body = json.dumps(
         {
-            "to": f"{LINE_USER_ID}",
             "messages": [{"type": "text", "text": f"{title}\n{msg}"}],
         },
         ensure_ascii=False,
     ).encode()
     req = urllib.request.Request(
-        "https://api.line.me/v2/bot/message/push",
+        "https://api.line.me/v2/bot/message/broadcast",
         data=body,
         headers={
             "Authorization": f"Bearer {LINE_CHANNEL_TOKEN}",
